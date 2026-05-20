@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFC 持续培训 (CPT) 时数计算器 v10</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { color: #0056b3; text-align: center; margin-bottom: 20px; font-weight: 600; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #222; }
+        select, input[type="date"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 15px; font-family: inherit; }
+        .date-hint { font-size: 0.85em; color: #666; margin-top: 4px; display: block; }
+        button { display: block; width: 100%; padding: 14px; background-color: #0056b3; color: #fff; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 30px; transition: background-color 0.3s; font-family: inherit; }
+        button:hover { background-color: #004494; }
+        #result { margin-top: 30px; padding: 20px; background-color: #e9f5ff; border-left: 5px solid #0056b3; border-radius: 4px; display: none; }
+        #regulatoryTips { margin-top: 30px; font-size: 0.9em; color: #444; background-color: #fffaf0; padding: 20px; border-radius: 6px; border: 1px solid #ffe082; display: none; }
+        #regulatoryTips h3 { color: #b78a00; margin-top: 0; border-bottom: 1px solid #ffe082; padding-bottom: 10px; font-weight: 600; }
+        #regulatoryTips h4 { color: #d32f2f; margin-top: 20px; margin-bottom: 10px; font-weight: 600; }
+        #regulatoryTips p { margin-bottom: 10px; text-align: justify; }
+        #regulatoryTips ul { padding-left: 20px; margin-bottom: 15px; }
+        #regulatoryTips li { margin-bottom: 8px; }
+        .clause-num { font-weight: bold; color: #0056b3; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>SFC 持续培训 (CPT) 计算器</h2>
+    
+    <div class="form-group">
+        <label for="role">1. 您的牌照/注册身份是什么？</label>
+        <select id="role">
+            <option value="REP">选项 A：持牌代表 / 有关人士</option>
+            <option value="RO">选项 B：负责人员 / 主管人员</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="firstLicenseDate">2. 您今年内获得发牌的日期（持续持牌请选择1月1日）?</label>
+        <input type="date" id="firstLicenseDate">
+        <span class="date-hint">请选择获发牌的日期 (系统将按天数比例计算)</span>
+    </div>
+
+    <div class="form-group" id="q3Group">
+        <label for="isNewIndustry">3. 在过去12个月内，您是否人生中首次成为SFC持牌人（持牌代表/负责人员）或有关人士/主管人员？</label>
+        <select id="isNewIndustry">
+            <option value="no">否</option>
+            <option value="yes">是</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="isSponsor">4. 您是否从事法团保荐人工作？</label>
+        <select id="isSponsor">
+            <option value="no">否</option>
+            <option value="yes">是</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="isTakeover">5. 您是否从事《收购及回购守则》所指的交易顾问工作？</label>
+        <select id="isTakeover">
+            <option value="no">否</option>
+            <option value="yes">是</option>
+        </select>
+    </div>
+
+    <button onclick="calculateCPT()">计算 CPT 时数与要求</button>
+
+    <div id="result"></div>
+
+    <div id="regulatoryTips">
+        <h3>💡 监管指引提示</h3>
+        <p><strong>（1）</strong> 计算器未能穷尽所有情形，详细监管规定请参见 SFC《持续培训的指引》（网址：<a href="https://www.sfc.hk/-/media/TC/assets/components/codes/files-current/zh-hant/guidelines/guidelines-on-continuous-professional-training/Guidelines-on-Continuous-Professional-Training.pdf?rev=-1" target="_blank">点击此处查阅</a>）及后续不时修订。如有疑问请咨询合规部门。</p>
+
+        <h4>（2） 适用于个人的规定：</h4>
+        <p><span class="clause-num">5.1</span> 个人必须时刻维持作为适当人选。评核这点的其中一个准则，是个人是否持续胜任履行受规管活动。证监会认为个人的胜任能力可以借着持续培训而提升其技术、专业技能、职业道德操守和监管的知识。</p>
+        <p><span class="clause-num">5.2</span> 持牌代表或有关人士必须在每个历年参加至少10个小时的持续培训（不论其从事多少及哪类受规管活动）。鉴于负责人员或主管人员负有较大的责任和问责性，他们须再参加额外2个小时的持续培训（即在每个历年参加至少12个小时的持续培训）。这2个小时的持续培训应涵盖有关监管合规的课题。</p>
+        <p><span class="clause-num">5.3</span> 个人在每个历年应参加至少5个小时的持续培训（此持续培训可被分别计算在持牌代表及有关人士或负责人员及主管人员每个历年必须符合的10或12个小时的持续培训时数中），而有关的课题应与其在参加该持续培训期间获发牌进行的受规管活动直接相关（例如适用的合规准则、法例规定及监管标准、业务操守、市场发展、新推出的金融产品及风险管理系统）。作为一般原则，这些持续培训时数应根据该人在其从事的各个不同的作业范畴所占用的时间，按比例分配以涵盖每个相关范畴。此外，以下两类个人必须符合特定要求：</p>
+        <ul>
+            <li>(a) 从事法团保荐人工作的个人须就与其保荐人工作相关的课题参加培训，例如相关的技能，及对有关监管规则及其变更的认识。每年有关这些课题的培训应占至少2.5个小时的持续培训时数。</li>
+            <li>(b) 为法团从事《收购及回购守则》（指《公司收购、合并及股份回购守则》）所指的交易工作的个人必须参加与其《收购及回购守则》交易顾问工作有关的课题的培训，例如相关的技能，及对有关监管规则及其变更的认识。每年有关这些课题的培训应占至少2.5个小时的持续培训时数。</li>
+        </ul>
+        <p>为免生疑问，第5.3(a)及(b)段所载的特定要求可以计入个人就与其获发牌进行的受规管活动直接相关的课题所须参与的5个小时持续培训。此外，就于历年内更换受规管活动牌照的个人而言，该人就与其当刻获发牌进行的受规管活动直接相关的课题所参与的持续培训，可以符合所指5个小时持续培训的规定。</p>
+        <p><span class="clause-num">5.4</span> 个人在加入行业的首12个月（即首次成为第2.2段所述的个人），必须参与2个小时有关职业道德的持续培训，包括但不限于与以下各项有关的课题：诚信，公平，适当的谨慎和勤勉尽责，真诚，客观，客户的最佳利益，公平对待客户，避免利益冲突，以及将客户数据保密。此后，有关个人在每个历年须就与职业道德或合规有关的课题完成至少2个小时的持续培训。与“合规＂有关的课题包括但不限于金融业的法律及监管框架、监管机构发布的操守准则及业界指引，以及由个别公司内部或其他专业团体制订的政策和指引。</p>
+        <p><span class="clause-num">5.5</span> 为免生疑问，初次加入行业的个人可将有关职业道德的2个小时强制性持续培训时数，用作履行第5.4段所述的每年持续培训规定，但不可用作履行载于第5.2段对负责人员及主管人员的每年额外2个小时的持续培训时数规定。此外，亦不可被计算作为了符合条件以获豁免遵守认可行业资格及本地监管架构考试的规定而须达到的持续培训时数。</p>
+        <p><span class="clause-num">5.6</span> 个人须保留在一个历年内完成的所有持续培训活动的适当纪录。他们须保存足以证明他们曾经参加或已经完成某些持续培训活动的文件证据（例如由课程主办机构发出的出席证明书及有关的考试成绩）至少三年。证监会可以在有需要时要求持牌法团的持牌代表和负责人员出示有关文件证据，而金管局亦可以在有需要时要求注册机构的有关人士和主管人员出示有关文件证据。</p>
+        <p><span class="clause-num">5.7</span> 证监会或金管局（视属何情况而定）可以在某些情况下施加较高的持续培训时数规定。例如，个人希望获得豁免遵守认可行业资格或完成有关本地监管架构的认可考试。关于豁免准则及附加的持续培训时数的详情，请参阅《胜任能力的指引》。</p>
+        <p><span class="clause-num">5.8</span> 下文列出有关累积持续培训时数的若干实际处理方法：</p>
+        <ul>
+            <li>(a) 在年内首次获发牌的个人所需达到的持续培训时数（包括(i)持牌代表、有关人士、负责人员及主管人员须在每个历年完成的10个小时持续培训；(ii)负责人员及主管人员须额外就监管合规课题完成的2个小时持续培训；(iii)个人就与其进行的受规管活动直接相关的课题完成的5个小时持续培训；及(iv)就关于职业道德或合规的课题完成的2个小时持续培训），可依其获发牌的期间的长短而按比例计算（第5.4段所载有关新入行人士必须参与2个小时有关职业道德的持续培训的一次性规定除外）。例如，若某人在7月1日获发牌担任持牌代表，该人在年内须达到的持续培训总时数将会是5个小时（即持牌代表每年持续培训规定的一半时数）；</li>
+            <li>(b) 在同一历年内，个人于获发牌的日期之前所参加的培训课程，都可以计算为持续培训时数；如可以证明有关个人已通过符合胜任能力的规定的相关考试，则其用以研习的时数亦可计算入持续培训的时数内；</li>
+            <li>(c) 当个人在同一历年内转换雇主时，他可以将在受聘于旧雇主时所取得的持续培训时数结转至新雇主。新雇主可以倚赖由该人所作出的声明及提供的文件证据，而无须向其旧雇主索取有关资料；</li>
+            <li>(d) 个人无须将其取得的持续培训时数，根据其在新旧雇主的工作期间而按比例划分；</li>
+            <li>(e) 新雇主不会因为个人未有在其受聘于旧雇主期间取得足够的持续培训时数而负上责任。其后，新雇主须确保该人达到每年持续培训时数的规定（即10个小时，就持牌代表或有关人士而言；或12个小时，就负责人员或主管人员而言）；及</li>
+            <li>(f) 在一个历年内累积超过规定的持续培训时数，不能结转到下一历年。</li>
+        </ul>
+
+        <h4>（3） 取得续培训的认可途径：</h4>
+        <ul>
+            <li>(a) 参加课程、工作坊、讲授班及研讨会（面对面或虚拟形式，两者皆可）；</li>
+            <li>(b) 需要呈交习作的遥距教育课程；</li>
+            <li>(c) 自修或网上学习课程（须进行独立的评核（例如评估或测验结果）及备有充分的纪录，以显示已完成培训及培训的时数）；</li>
+            <li>(d) 业内研究；</li>
+            <li>(e) 发表论文；</li>
+            <li>(f) 作出演讲（面对面或虚拟形式，两者皆可）；</li>
+            <li>(g) 讲授或教授有关课题（面对面或虚拟形式，两者皆可）；</li>
+            <li>(h) 就业界咨询文件提供意见；</li>
+            <li>(i) 以证监会有关的监管委员会或正式成立的工作小组（就预定的主题作出决定而成立的小组。有关工作小组的会议由一名主席主持，而会议内容亦会记录下来）的成员身分，出席会议或参加有关活动；及</li>
+            <li>(j) 出席一般长达1至2小时的午餐会演说（将会以每半小时的培训计算）。</li>
+        </ul>
+        <p>正常的工作活动，涉及财经报刊或技术性、专业、财经或商业书刊的一般性阅读，及参与无须与其他人士交流的活动，通常不会被视为认可的持续培训活动。</p>
+
+        <h4>（4） 相关课题</h4>
+        <p><span class="clause-num">7.1</span> 个人必须保持其作为适当人选的资格，从而专业地执行其职责。持牌代表或有关人士可选择的相关课题包括：</p>
+        <ul>
+            <li>(a) 适用的合规准则、法例规定及监管标准（见指引5.4段）；</li>
+            <li>(b) 业务操守及职业道德操守（见指引5.4段及5.5段）；</li>
+            <li>(c) 市场发展、新推出的金融产品及风险管理系统；</li>
+            <li>(d) 商业传讯技巧及业内的作业方式；</li>
+            <li>(e) 一般法律原则；</li>
+            <li>(f) 基本会计理论；</li>
+            <li>(g) 基础经济分析；</li>
+            <li>(h) 金融科技；</li>
+            <li>(i) 环境、社会及管治；</li>
+            <li>(j) 网络保安；及</li>
+            <li>(k) 信息科技。</li>
+        </ul>
+        <p><span class="clause-num">7.2</span> 就在确保企业获得有效管治及监控方面担当重要角色的负责人员或主管人员而言，除了上述课题之外，其他相关课题包括：</p>
+        <ul>
+            <li>(a) 业务管理；</li>
+            <li>(b) 风险管理及监控策略；</li>
+            <li>(c) 一般管理及监督技巧；</li>
+            <li>(d) 宏观及微观经济分析；及</li>
+            <li>(e) 财务汇报及定量分析。</li>
+        </ul>
+        <p><span class="clause-num">7.3</span> 上文列出的课题只供参考，并非巨细无遗。</p>
+        <p><span class="clause-num">7.4</span> 一般而言，语文课程不获视为持续培训。管理方面的培训如有助提升个人进行受规管活动的能力，则可获视为持续培训。</p>
+        <p><span class="clause-num">7.5</span> 由证监会举办、关于监管事宜的最新消息及其他相关课题的研讨会，可获视为持续培训。</p>
+        <p><span class="clause-num">7.6</span> 若个人重复参加内容相同的同一持续培训活动，将不能符合有关规定。</p>
+    </div>
+
+</div>
+
+<script>
+    // 【级别一】拦截：禁用右键、F12、Ctrl+U、Ctrl+Shift+I 等常见开发者快捷键
+    document.addEventListener('contextmenu',function(e){e.preventDefault();});
+    document.addEventListener('keydown',function(e){
+        if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&(e.key==='I'||e.key==='i'||e.key==='J'||e.key==='j'))||(e.ctrlKey&&(e.key==='U'||e.key==='u'))||(e.metaKey&&e.altKey&&(e.key==='I'||e.key==='i'||e.key==='J'||e.key==='j'))||(e.metaKey&&(e.key==='U'||e.key==='u'))){e.preventDefault();}
+    });
+
+    // 【级别二】混淆：将核心逻辑变量重命名并压缩，增加阅读与篡改难度
+    window.addEventListener('DOMContentLoaded',(_0x1a)=>{const _0x2b=new Date().getFullYear();document.getElementById('firstLicenseDate').value=`${_0x2b}-01-01`;});
+    function roundUpToHalf(_0x3c){return Math.ceil(_0x3c*2)/2;}
+    function calculateCPT(){const _0x4d=document.getElementById('role').value;const _0x5e=document.getElementById('firstLicenseDate').value;const _0x6f=document.getElementById('isNewIndustry').value==='yes';const _0x7a=document.getElementById('isSponsor').value==='yes';const _0x8b=document.getElementById('isTakeover').value==='yes';if(!_0x5e){alert("请选择您的获发牌日期！");return;}const _0x9c=new Date(_0x5e);const _0xad=_0x9c.getFullYear();const _0xbe=new Date(_0xad,11,31);const _0xcf=new Date(_0xad,0,1);const _0xd0=(_0xbe-_0xcf)/(1000*60*60*24)+1;const _0xe1=(_0xbe-_0x9c)/(1000*60*60*24)+1;if(_0xe1<=0||_0x9c<_0xcf){alert("日期选择超出合理范围，请确保选择当年的有效日期！");return;}const _0xf2=_0xe1/_0xd0;const _0x11=(_0xe1<_0xd0);let _0x22=(_0x4d==='RO')?12:10;let _0x33=roundUpToHalf(_0x22*_0xf2);let _0x44=roundUpToHalf(5*_0xf2);let _0x55=roundUpToHalf(2*_0xf2);let _0x66=roundUpToHalf(2.5*_0xf2);let _0x77=roundUpToHalf(2.5*_0xf2);let _0x88=0;if(_0x6f){_0x88=2.0;if(_0x33<_0x88){_0x33=_0x88;}}else{_0x88=roundUpToHalf(2*_0xf2);}let _0x99=`<h3>📊 您的合规计算结果</h3>`;if(_0x11){_0x99+=`<p style="font-size: 0.9em; color: #555;">(注：系统已按您年内的持牌天数比例进行折算。所有不足 0.5 小时的部分均向上进位补齐至 0.5 小时)</p>`;}_0x99+=`<p>您今年需要完成的总持续培训 (CPT) 时数为：<strong style="color:#d32f2f; font-size:1.4em;">${_0x33.toFixed(1)} 小时</strong>。</p><h4>🎯 必须涵盖的具体课题要求：</h4><ul><li>至少 <strong>${_0x44.toFixed(1)} 小时</strong> 与您受规管活动直接相关的课题。</li>`;if(_0x4d==='RO'){_0x99+=`<li>至少 <strong>${_0x55.toFixed(1)} 小时</strong> 监管合规课题 (针对 RO/主管人员 的额外要求，已按比例折算)。</li>`;}if(_0x6f){_0x99+=`<li>至少 <strong>${_0x88.toFixed(1)} 小时</strong> 的“职业道德”专项培训 (因处于入行首12个月内，<strong>为一次性强制规定，绝不按时间折算</strong>)。</li>`;}else{_0x99+=`<li>至少 <strong>${_0x88.toFixed(1)} 小时</strong> 有关“职业道德”或“合规”的课题 (已按时间比例折算)。</li>`;}if(_0x7a){_0x99+=`<li>至少 <strong>${_0x66.toFixed(1)} 小时</strong> 的法团保荐人相关工作培训 (可计入直接相关的 ${_0x44.toFixed(1)} 小时内)。</li>`;}if(_0x8b){_0x99+=`<li>至少 <strong>${_0x77.toFixed(1)} 小时</strong> 的《收购及回购守则》相关培训 (可计入直接相关的 ${_0x44.toFixed(1)} 小时内)。</li>`;}_0x99+=`</ul>`;const _0x00=document.getElementById('result');_0x00.innerHTML=_0x99;_0x00.style.display='block';document.getElementById('regulatoryTips').style.display='block';}
+</script>
+
+</body>
+</html>

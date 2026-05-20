@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFC 牌照年費預算計算器 (修復計算Bug版)</title>
+    <style>
+        :root {
+            --primary-color: #1e3c72;
+            --secondary-color: #2a5298;
+            --bg-color: #f4f6f9;
+            --text-color: #333;
+            --border-color: #dee2e6;
+        }
+        .sfc-calculator-wrapper { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding: 20px; 
+            line-height: 1.5;
+        }
+        .sfc-container { 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            background: #fff; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+        }
+        .sfc-title { 
+            text-align: center; 
+            color: var(--primary-color); 
+            border-bottom: 3px solid var(--secondary-color); 
+            padding-bottom: 15px; 
+            margin-bottom: 25px; 
+            font-size: 1.8em;
+        }
+        .sfc-intro {
+            color: #555;
+            font-size: 0.95em;
+            margin-bottom: 25px;
+            background: #e8f0fe;
+            padding: 12px 15px;
+            border-left: 4px solid var(--secondary-color);
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .sfc-table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            margin-bottom: 30px !important;
+            display: table !important;
+            table-layout: fixed !important;
+        }
+        .sfc-table thead { display: table-header-group !important; }
+        .sfc-table tbody { display: table-row-group !important; }
+        .sfc-table tr { display: table-row !important; }
+        .sfc-table th, .sfc-table td {
+            display: table-cell !important;
+            padding: 12px 10px !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+            border: 1px solid var(--border-color) !important;
+            box-sizing: border-box !important;
+        }
+        .sfc-table th {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+            font-weight: 600 !important;
+        }
+        .sfc-table th.license-col { width: 28% !important; text-align: left !important; }
+        .sfc-table td.license-name { text-align: left !important; font-weight: 500 !important; background-color: #fdfdfd !important; }
+        
+        .sfc-input-group {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .sfc-input-group input {
+            width: 70px !important;
+            padding: 6px !important;
+            border: 1px solid #ccc !important;
+            border-radius: 4px !important;
+            text-align: center !important;
+            font-size: 1em !important;
+            transition: border 0.3s;
+        }
+        .sfc-input-group input:focus {
+            border-color: var(--secondary-color) !important;
+            outline: none !important;
+            box-shadow: 0 0 5px rgba(42, 82, 152, 0.3) !important;
+        }
+        .sfc-fee-hint {
+            font-size: 0.75em !important;
+            color: #777 !important;
+            margin-top: 4px !important;
+            display: block !important;
+        }
+        
+        .disabled-note {
+            font-size: 0.85em !important;
+            color: #999 !important;
+            font-style: italic !important;
+            background-color: #f8f9fa !important;
+        }
+        
+        .sfc-result-panel { 
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); 
+            color: #fff; 
+            padding: 25px; 
+            border-radius: 10px; 
+            text-align: center; 
+        }
+        .sfc-result-grid {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .sfc-result-item {
+            min-width: 30%;
+        }
+        .sfc-result-item h4 { margin: 0 0 5px 0; font-size: 1em; font-weight: 400; opacity: 0.9; }
+        .sfc-result-item p { margin: 0; font-size: 1.3em; font-weight: 600; color: #fff; }
+        
+        .sfc-grand-total { 
+            font-size: 2.8em; 
+            font-weight: 700; 
+            color: #f1c40f; 
+            margin-top: 5px; 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .sfc-info-text { 
+            font-size: 0.9em; 
+            color: #555; 
+            line-height: 1.7; 
+            margin-top: 30px; 
+            border-top: 2px solid var(--secondary-color); 
+            padding-top: 20px; 
+        }
+        .sfc-info-text ul { padding-left: 20px; margin: 8px 0; }
+        .sfc-info-text li { margin-bottom: 6px; }
+        .sfc-info-text a { color: var(--secondary-color); text-decoration: none; font-weight: bold; }
+        .sfc-info-text a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="sfc-calculator-wrapper">
+        <div class="sfc-container">
+            <h1 class="sfc-title">SFC 牌照年費預算計算器</h1>
+            <p class="sfc-intro">
+                <strong>💡 使用指引：</strong> 請在下方表格中分別輸入貴公司在<strong>每一類受規管活動</strong>中所持有的「持牌法團（通常為0或1）」、「負責人員（RO）人數」以及「持牌代表（LR）人數」。系統將依據證監會收費標準自動精確加總。
+            </p>
+            
+            <table class="sfc-table">
+                <thead>
+                    <tr>
+                        <th class="license-col">受規管活動類別</th>
+                        <th>持牌法團數量<br><span style="font-size:0.8em; font-weight:normal;">(非第3類 $4,740 / 第3類 $129,730)</span></th>
+                        <th>負責人員 (RO) 人數<br><span style="font-size:0.8em; font-weight:normal;">(非第3類 $4,740 / 第3類 $5,370)</span></th>
+                        <th>持牌代表 (LR) 人數<br><span style="font-size:0.8em; font-weight:normal;">(非第3類 $1,790 / 第3類 $2,420)</span></th>
+                    </tr>
+                </thead>
+                <tbody id="license-tbody">
+                    <!-- JS 動態生成 -->
+                </tbody>
+            </table>
+
+            <div class="sfc-result-panel">
+                <div class="sfc-result-grid">
+                    <div class="sfc-result-item">
+                        <h4>持牌法團小計</h4>
+                        <p id="corp_total">HKD $0</p>
+                    </div>
+                    <div class="sfc-result-item">
+                        <h4>負責人員 (RO) 小計</h4>
+                        <p id="ro_total">HKD $0</p>
+                    </div>
+                    <div class="sfc-result-item">
+                        <h4>持牌代表 (LR) 小計</h4>
+                        <p id="lr_total">HKD $0</p>
+                    </div>
+                </div>
+                <h3 style="margin: 0; font-weight: 400; opacity: 0.9;">預計每年牌照總費用</h3>
+                <div class="sfc-grand-total" id="grand_total">HKD $0</div>
+            </div>
+
+            <div class="sfc-info-text">
+                <p><strong>📋 計算備註與說明：</strong></p>
+                <ul>
+                    <li><strong>收費標準依據：</strong> 實際年費與最新收費標準，請悉以 <a href="https://www.sfc.hk/TC/faqs/intermediaries/licensing/Annual-Licensing-Fees" target="_blank">香港證券及期貨事務監察委員會 (SFC) 官方最新公告</a> 為準。</li>
+                    <li><strong>未啟用收費項目：</strong> 關於<strong>第 11 類</strong>（場外衍生工具產品交易或就場外衍生工具產品提供意見）及<strong>第 12 類</strong>（為場外衍生工具交易提供客戶結算服務）受規管活動，<strong>目前尚未實施常規收費</strong>，故本計算器暫不將其計入預算。</li>
+                    <li><strong>多重持牌邏輯：</strong> 依證監會規定，若同一名負責人員 (RO) 或持牌代表 (LR) 同時持有或申請多個類別的牌照，年費乃按「涉及人數 × 持有類別數」分別獨立計費。本工具已完美內置此邏輯，您只需按各類別的實際人頭輸入即可。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const licenses = [
+            { id: 1, name: "第1類 證券交易", isType3: false },
+            { id: 2, name: "第2類 期貨合約交易", isType3: false },
+            { id: 3, name: "第3類 槓桿式外匯交易", isType3: true },
+            { id: 4, name: "第4類 就證券提供意見", isType3: false },
+            { id: 5, name: "第5類 就期貨合約提供意見", isType3: false },
+            { id: 6, name: "第6類 就機構融資提供意見", isType3: false },
+            { id: 7, name: "第7類 提供自動化交易服務", isType3: false },
+            { id: 8, name: "第8類 提供證券保證金融資", isType3: false },
+            { id: 9, name: "第9類 提供資產管理", isType3: false },
+            { id: 10, name: "第10類 提供信貸評級服務", isType3: false },
+            { id: 11, name: "#第11類 場外衍生工具產品交易或提供意見", isType3: false, disabled: true },
+            { id: 12, name: "#第12類 為場外衍生工具交易提供客戶結算服務", isType3: false, disabled: true },
+            { id: 13, name: "第13類 為相關集體投資計劃提供存管服務", isType3: false }
+        ];
+
+        const tbody = document.getElementById('license-tbody');
+        licenses.forEach(lic => {
+            const tr = document.createElement('tr');
+            
+            const tdName = document.createElement('td');
+            tdName.className = 'license-name';
+            tdName.innerText = lic.name;
+            tr.appendChild(tdName);
+
+            if (lic.disabled) {
+                const tdDisabled = document.createElement('td');
+                tdDisabled.colSpan = 3;
+                tdDisabled.className = 'disabled-note';
+                tdDisabled.innerText = "目前尚未實施常規收費 (暫不計入預算)";
+                tr.appendChild(tdDisabled);
+            } else {
+                const corpFee = lic.isType3 ? 129730 : 4740;
+                const roFee = lic.isType3 ? 5370 : 4740;
+                const lrFee = lic.isType3 ? 2420 : 1790;
+
+                tr.appendChild(createInputCell(`corp_${lic.id}`, corpFee));
+                tr.appendChild(createInputCell(`ro_${lic.id}`, roFee));
+                tr.appendChild(createInputCell(`lr_${lic.id}`, lrFee));
+            }
+            
+            tbody.appendChild(tr);
+        });
+
+        function createInputCell(id, fee) {
+            const td = document.createElement('td');
+            
+            const div = document.createElement('div');
+            div.className = 'sfc-input-group';
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.id = id;
+            input.min = '0';
+            input.value = '0';
+            // 添加多個事件監聽，確保各種輸入方式都能觸發計算
+            input.addEventListener('input', calculateTotal);
+            input.addEventListener('change', calculateTotal); 
+            input.addEventListener('keyup', calculateTotal);
+            
+            const span = document.createElement('span');
+            span.className = 'sfc-fee-hint';
+            span.innerText = `$${fee.toLocaleString()}/單元`;
+            
+            div.appendChild(input);
+            div.appendChild(span);
+            td.appendChild(div);
+
+            return td;
+        }
+
+        function formatCurrency(num) { return num.toLocaleString('en-US'); }
+
+        function calculateTotal() {
+            let totalCorp = 0, totalRo = 0, totalLr = 0;
+            licenses.forEach(lic => {
+                if (lic.disabled) return;
+                
+                const corpFee = lic.isType3 ? 129730 : 4740;
+                const roFee = lic.isType3 ? 5370 : 4740;
+                const lrFee = lic.isType3 ? 2420 : 1790;
+
+                const corpInput = document.getElementById(`corp_${lic.id}`);
+                const roInput = document.getElementById(`ro_${lic.id}`);
+                const lrInput = document.getElementById(`lr_${lic.id}`);
+
+                const corpVal = corpInput ? (parseInt(corpInput.value) || 0) : 0;
+                const roVal = roInput ? (parseInt(roInput.value) || 0) : 0;
+                const lrVal = lrInput ? (parseInt(lrInput.value) || 0) : 0;
+
+                totalCorp += corpVal * corpFee;
+                totalRo += roVal * roFee;
+                totalLr += lrVal * lrFee;
+            });
+            
+            // 修正了上一版的變量拼寫錯誤 (roFee -> totalRo)
+            document.getElementById('corp_total').innerText = 'HKD $' + formatCurrency(totalCorp);
+            document.getElementById('ro_total').innerText = 'HKD $' + formatCurrency(totalRo);
+            document.getElementById('lr_total').innerText = 'HKD $' + formatCurrency(totalLr);
+            document.getElementById('grand_total').innerText = 'HKD $' + formatCurrency(totalCorp + totalRo + totalLr);
+        }
+    </script>
+</body>
+</html>
